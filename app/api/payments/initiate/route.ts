@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
     let result;
     try {
       result = JSON.parse(responseText);
-    } catch (parseError) {
+    } catch {
       console.error('Failed to parse EasyPay response:', responseText);
       return NextResponse.json({ 
         success: false, 

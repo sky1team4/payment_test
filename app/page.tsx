@@ -7,12 +7,13 @@ interface ApiResponse {
   url?: string;
   orderRefNum?: string;
   error?: string;
+  easyPayResponse?: Record<string, unknown>;
 }
 
 interface ApiLog {
   timestamp: string;
   type: 'request' | 'response' | 'error';
-  data: any;
+  data: Record<string, unknown>;
 }
 
 export default function Home() {
@@ -23,7 +24,7 @@ export default function Home() {
   const [logs, setLogs] = useState<ApiLog[]>([]);
   const [backendUrl, setBackendUrl] = useState('http://localhost:3000');
 
-  const addLog = (type: 'request' | 'response' | 'error', data: any) => {
+  const addLog = (type: 'request' | 'response' | 'error', data: Record<string, unknown>) => {
     const log: ApiLog = {
       timestamp: new Date().toLocaleTimeString(),
       type,
@@ -93,11 +94,12 @@ export default function Home() {
       });
 
       setResponse(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorObj = error instanceof Error ? error : new Error(String(error));
       addLog('error', {
-        message: error.message,
-        stack: error.stack,
-        name: error.name,
+        message: errorObj.message,
+        stack: errorObj.stack,
+        name: errorObj.name,
       });
 
       setResponse({
@@ -265,13 +267,13 @@ export default function Home() {
                         <p className="text-sm text-red-600 dark:text-red-400 mb-2">
                           {response.error}
                         </p>
-                        {(response as any).easyPayResponse && (
+                        {response.easyPayResponse && (
                           <div className="mt-2 bg-gray-100 dark:bg-gray-800 rounded p-2">
                             <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                               Full EasyPay Response:
                             </p>
                             <pre className="text-xs text-gray-700 dark:text-gray-300 font-mono whitespace-pre-wrap">
-                              {JSON.stringify((response as any).easyPayResponse, null, 2)}
+                              {JSON.stringify(response.easyPayResponse, null, 2)}
                             </pre>
                           </div>
                         )}
